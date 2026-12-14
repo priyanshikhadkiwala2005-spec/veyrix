@@ -4,20 +4,22 @@ import { WalletButton } from '../wallet.jsx';
 function NetworkTree() {
   const ref = useCanvas((ctx, w, h, t) => {
     const levels = [1, 3, 6, 12];
+    const s = w < 400 ? Math.max(0.65, w / 400) : 1;
+    const wobble = 4 * s;
     const pos = levels.map((n, l) => Array.from({ length: n }, (_, i) => [
-      (w * (i + 0.5)) / n + Math.sin(t * 0.9 + i * 2 + l) * 4,
-      h * (0.1 + l * 0.27) + Math.cos(t * 1.1 + i + l * 3) * 4,
+      (w * (i + 0.5)) / n + Math.sin(t * 0.9 + i * 2 + l) * wobble,
+      h * (w < 400 ? 0.13 + l * 0.25 : 0.1 + l * 0.27) + Math.cos(t * 1.1 + i + l * 3) * wobble,
     ]));
     for (let l = 1; l < levels.length; l++) pos[l].forEach(([x, y], i) => {
       const [px, py] = pos[l - 1][Math.floor((i * levels[l - 1]) / levels[l])];
       ctx.strokeStyle = 'rgba(25,150,255,.35)'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
       const k = (t * 0.35 + i * 0.137 + l * 0.29) % 1;
-      ctx.fillStyle = '#8ceaff'; ctx.beginPath(); ctx.arc(px + (x - px) * k, py + (y - py) * k, 2.2, 0, 7); ctx.fill();
+      ctx.fillStyle = '#8ceaff'; ctx.beginPath(); ctx.arc(px + (x - px) * k, py + (y - py) * k, 2.2 * s, 0, 7); ctx.fill();
     });
     pos.forEach((row, l) => row.forEach(([x, y]) => {
-      const r = [17, 11, 8, 5.5][l];
-      ctx.shadowColor = '#19d3ff'; ctx.shadowBlur = 16;
+      const r = [17, 11, 8, 5.5][l] * s;
+      ctx.shadowColor = '#19d3ff'; ctx.shadowBlur = 16 * s;
       const g = ctx.createRadialGradient(x - r / 3, y - r / 3, 1, x, y, r);
       g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#19d3ff'); g.addColorStop(1, '#0a45d8');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
